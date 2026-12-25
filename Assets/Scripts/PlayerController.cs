@@ -34,6 +34,7 @@ public class PlayerController : MonoBehaviour
     private float dashTimer;
     private float dashCooldownTimer;
     private float defaultGravity;
+    private bool canJump;
 
     void Awake()
     {
@@ -64,6 +65,16 @@ public class PlayerController : MonoBehaviour
             Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
 
         if (isGrounded)
+        {
+            coyoteCounter = coyoteTime;
+            canJump = true;
+        }
+        else
+        {
+            coyoteCounter -= Time.deltaTime;
+        }
+
+        if (isGrounded)
             coyoteCounter = coyoteTime;
         else
             coyoteCounter -= Time.deltaTime;
@@ -77,11 +88,12 @@ public class PlayerController : MonoBehaviour
             jumpBufferCounter -= Time.deltaTime;
 
         // 점프 실행
-        if (jumpBufferCounter > 0f && coyoteCounter > 0f)
+        if (jumpBufferCounter > 0f && coyoteCounter > 0f && canJump)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             jumpBufferCounter = 0f;
             coyoteCounter = 0f;
+            canJump = false;
         }
 
         // 대시 (Left Shift / X)
